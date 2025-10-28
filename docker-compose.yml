@@ -1,0 +1,26 @@
+services:
+  agent:
+    #    build: .
+    image: atread/agent:v0.0.1
+    container_name: agent
+    pull_policy: always
+    environment:
+      REDIS_HOST: redis://92.63.98.146:6380
+      REDIS_PORT: 6379
+      PRIVATE_KEY_LOCATION: file:/app/certs/private.pem
+      PUBLIC_KEY_LOCATION: file:/app/certs/public.pem
+      SSL_CERT_LOCATION: file:/app/certs/keystore.p12
+    volumes:
+      - ./keystore.p12:/app/certs/keystore.p12:ro
+    ports:
+      - "8443:8443"
+    restart: unless-stopped
+
+  watchtower:
+    image: containrrr/watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --interval 1 --cleanup
+    restart: always
+
+

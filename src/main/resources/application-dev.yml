@@ -1,0 +1,25 @@
+spring:
+
+  application:
+    name: Agent
+
+  session:
+    redis:
+      repository-type: default
+      namespace: spring:session
+      flush-mode: on_save
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:def_pwd}
+
+server:
+  port: 21443
+  ssl:
+    key-store: ${SSL_CERT_LOCATION:classpath:keystore.p12}
+    key-store-password: myPswd
+    key-store-type: PKCS12
+    key-alias: WebsocketChat
+    key-password: myPswd
