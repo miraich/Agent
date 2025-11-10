@@ -5,15 +5,13 @@ services:
     container_name: agent
     pull_policy: always
     environment:
-      REDIS_HOST: redis://92.63.98.146:6380
-      REDIS_PORT: 6379
-      PRIVATE_KEY_LOCATION: file:/app/certs/private.pem
-      PUBLIC_KEY_LOCATION: file:/app/certs/public.pem
-      SSL_CERT_LOCATION: file:/app/certs/keystore.p12
-    volumes:
-      - ./keystore.p12:/app/certs/keystore.p12:ro
-    ports:
-      - "8443:8443"
+      - RABBIT_HOST=92.63.98.146
+      - RABBIT_PORT=5672
+      - RABBIT_USERNAME=Atread
+      - RABBIT_PASSWORD=pwd
+      - RABBIT_VIRTUAL_HOST=/
+    #    ports:
+    #      - "8081:8081"
     restart: unless-stopped
 
   watchtower:

@@ -7,6 +7,8 @@ import lombok.extern.jackson.Jacksonized;
 @Builder(toBuilder = true)
 public record Location(
         String name,
-        String ipAddress
+        String hostIp,
+        Double lat,
+        Double lon
 ) {
 }
