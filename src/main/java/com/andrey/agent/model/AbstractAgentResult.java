@@ -12,4 +12,10 @@ public abstract class AbstractAgentResult {
     protected TaskStatus status;
     protected String error;
     protected String resolvedIp;
+
+    protected AbstractAgentResult(TaskStatus status, String error, String resolvedIp) {
+        this.status = status;
+        this.error = error;
+        this.resolvedIp = resolvedIp;
+    }
 }

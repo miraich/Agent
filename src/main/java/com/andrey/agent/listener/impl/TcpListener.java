@@ -3,10 +3,10 @@ package com.andrey.agent.listener.impl;
 import com.andrey.agent.dto.Task;
 import com.andrey.agent.dto.TcpResult;
 import com.andrey.agent.enums.TaskStatus;
-import com.andrey.agent.listener.CheckListener;
 import com.andrey.agent.model.Agent;
 import com.andrey.agent.model.CheckResult;
 import com.andrey.agent.model.IntermediateCheckResult;
+import com.andrey.agent.model.ProgressAgentResult;
 import com.andrey.agent.model.TcpAgentResult;
 import com.andrey.agent.service.entity.RabbitService;
 import com.andrey.agent.service.impl.NormalizeUrlServiceImpl;
@@ -17,29 +17,27 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 
 @Service
 @RequiredArgsConstructor
-public class TcpListener implements CheckListener {
+public class TcpListener {
     private final RabbitService rabbitService;
     private final ResolvingIpServiceImpl resolvingIpService;
     private final NormalizeUrlServiceImpl normalizeUrlService;
     private final TcpServiceImpl tcpService;
     private final Agent agent;
 
-    @Override
     @RabbitListener(queues = "#{@tcpTaskQueue}")
     public void performCheck(Task task) {
         System.out.println("taskId: " + task.getId() + ", url: " + task.getUrl() + ", type: " + task.getCheckType().toString());
         rabbitService.sendResult(new IntermediateCheckResult(
                         agent,
-                        new TcpAgentResult(
+                        new ProgressAgentResult(
+                                TaskStatus.IN_PROGRESS,
                                 null,
-                                null,
-                                null,
-                                null,
-                                TaskStatus.IN_PROGRESS
+                                null
                         )
                 ), task.getId().toString()
         );
@@ -53,7 +51,7 @@ public class TcpListener implements CheckListener {
                 port = 80;
             }
             TcpResult tcpResult;
-            tcpResult = tcpService.tcpConnect(host, port);
+            tcpResult = tcpService.connect(host, port);
             rabbitService.sendResult(new CheckResult(
                             agent,
                             new TcpAgentResult(
@@ -65,39 +63,43 @@ public class TcpListener implements CheckListener {
                             )
                     ), task.getId().toString()
             );
+        } catch (URISyntaxException e) {
+            rabbitService.sendResult(new IntermediateCheckResult(
+                            agent,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
+                                    e.getMessage(),
+                                    null
+                            )
+                    ), task.getId().toString()
+            );
         } catch (UnknownHostException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new TcpAgentResult(
-                                    null,
-                                    null,
-                                    null,
-                                    "Unknown host: " + e.getMessage(),
-                                    TaskStatus.FAILED
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
+                                    "Unknown host:" + e.getMessage(),
+                                    null
                             )
                     ), task.getId().toString()
             );
         } catch (IllegalArgumentException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new TcpAgentResult(
-                                    null,
-                                    null,
-                                    null,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
                                     e.getMessage(),
-                                    TaskStatus.FAILED
+                                    null
                             )
                     ), task.getId().toString()
             );
         } catch (IOException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new TcpAgentResult(
-                                    null,
-                                    null,
-                                    null,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
                                     e.getMessage(),
-                                    TaskStatus.FAILED
+                                    null
                             )
                     ), task.getId().toString()
             );

@@ -48,6 +48,12 @@ public class RabbitConfig {
     }
 
     @Bean
+    public Queue tracerouteTaskQueue() {
+        return new Queue("traceroute-tasks-agent-" + AgentConfig.AGENT_ID, true, false, false);
+    }
+
+
+    @Bean
     public Binding httpBinding(Queue httpTaskQueue, TopicExchange taskExchange) {
         return BindingBuilder.bind(httpTaskQueue)
                 .to(taskExchange)
@@ -73,6 +79,13 @@ public class RabbitConfig {
         return BindingBuilder.bind(dnsTaskQueue)
                 .to(taskExchange)
                 .with("task-DNS");
+    }
+
+    @Bean
+    public Binding tracerouteBinding(Queue tracerouteTaskQueue, TopicExchange taskExchange) {
+        return BindingBuilder.bind(tracerouteTaskQueue)
+                .to(taskExchange)
+                .with("task-TRACEROUTE");
     }
 
     @Bean

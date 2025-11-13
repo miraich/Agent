@@ -7,15 +7,10 @@ import java.net.URISyntaxException;
 
 @Service
 public class NormalizeUrlServiceImpl {
-    public URI normalizeHttpUrl(String url) {
-        try {
-            if (url.startsWith("http://") || url.startsWith("https://")) {
-                return new URI(url);
-            }
-            return new URI("https://" + url);
-        } catch (URISyntaxException e) {
-            e.printStackTrace();
+    public URI normalizeHttpUrl(String url) throws URISyntaxException {
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            return new URI(url);
         }
-        return null;
+        return new URI("https://" + url);
     }
 }

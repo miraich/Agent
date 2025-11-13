@@ -13,7 +13,7 @@ import java.time.Instant;
 @Service
 public class TcpServiceImpl {
 
-    public TcpResult tcpConnect(String host, int port) throws IOException, IllegalArgumentException {
+    public TcpResult connect(String host, int port) throws IOException, IllegalArgumentException {
         Instant start = Instant.now();
         try (Socket socket = new Socket()) {
             SocketAddress socketAddress = new InetSocketAddress(host, port);

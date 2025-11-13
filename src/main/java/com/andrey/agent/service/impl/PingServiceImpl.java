@@ -11,22 +11,22 @@ import java.io.InputStreamReader;
 
 @Service
 public class PingServiceImpl {
-    public PingResult pingHost(String host) throws PingException, IOException {
+
+    public PingResult ping(String host) throws PingException, IOException {
         ProcessBuilder processBuilder = new ProcessBuilder("ping", "-c", "4", host);
         Process process = processBuilder.start();
-        BufferedReader inputStreamErrs = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+        BufferedReader inputStreamErrors = new BufferedReader(new InputStreamReader(process.getErrorStream()));
 
-        String err;
-        if ((err = inputStreamErrs.readLine()) != null) {
-            throw new PingException(err);
+        String output;
+        if ((output = inputStreamErrors.readLine()) != null) {
+            throw new PingException(output);
         }
 
         BufferedReader inputStream = new BufferedReader(new InputStreamReader(process.getInputStream()));
-        String s;
         PingResult pingResult = new PingResult();
-        while ((s = inputStream.readLine()) != null) {
-            System.out.println(s);
-            parsePingOutput(s, pingResult);
+        while ((output = inputStream.readLine()) != null) {
+            System.out.println(output);
+            parsePingOutput(output, pingResult);
         }
         return pingResult;
     }

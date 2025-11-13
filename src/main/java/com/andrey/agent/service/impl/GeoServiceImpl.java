@@ -22,4 +22,9 @@ public class GeoServiceImpl {
         }
         return null;
     }
+
+    public GeoRs getGeo(String ip) throws RestClientException {
+        ResponseEntity<GeoRs> response = restTemplate.getForEntity(GET_API + ip, GeoRs.class);
+        return response.getBody();
+    }
 }

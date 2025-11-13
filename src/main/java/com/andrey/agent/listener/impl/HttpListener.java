@@ -2,11 +2,11 @@ package com.andrey.agent.listener.impl;
 
 import com.andrey.agent.dto.Task;
 import com.andrey.agent.enums.TaskStatus;
-import com.andrey.agent.listener.CheckListener;
 import com.andrey.agent.model.Agent;
 import com.andrey.agent.model.CheckResult;
 import com.andrey.agent.model.HttpAgentResult;
 import com.andrey.agent.model.IntermediateCheckResult;
+import com.andrey.agent.model.ProgressAgentResult;
 import com.andrey.agent.service.entity.RabbitService;
 import com.andrey.agent.service.impl.NormalizeUrlServiceImpl;
 import com.andrey.agent.service.impl.ResolvingIpServiceImpl;
@@ -18,32 +18,29 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
-public class HttpListener implements CheckListener {
+public class HttpListener {
     private final RestTemplate restTemplate;
     private final RabbitService rabbitService;
     private final ResolvingIpServiceImpl resolvingIpService;
     private final NormalizeUrlServiceImpl normalizeUrlService;
     private final Agent agent;
 
-    @Override
     @RabbitListener(queues = "#{@httpTaskQueue}")
     public void performCheck(Task task) {
         System.out.println("taskId: " + task.getId() + ", url: " + task.getUrl() + ", type: " + task.getCheckType().toString());
         try {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new HttpAgentResult(
+                            new ProgressAgentResult(
+                                    TaskStatus.IN_PROGRESS,
                                     null,
-                                    null,
-                                    null,
-                                    null,
-                                    null,
-                                    TaskStatus.IN_PROGRESS
+                                    null
                             )
                     ), task.getId().toString()
             );
@@ -64,29 +61,33 @@ public class HttpListener implements CheckListener {
                             )
                     ), task.getId().toString()
             );
+        } catch (URISyntaxException e) {
+            rabbitService.sendResult(new IntermediateCheckResult(
+                            agent,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
+                                    e.getMessage(),
+                                    null
+                            )
+                    ), task.getId().toString()
+            );
         } catch (RestClientResponseException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new HttpAgentResult(
-                                    e.getStatusCode().value(),
-                                    null,
-                                    null,
-                                    null,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
                                     e.getMessage(),
-                                    TaskStatus.FAILED
+                                    null
                             )
                     ), task.getId().toString()
             );
         } catch (ResourceAccessException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new HttpAgentResult(
-                                    null,
-                                    null,
-                                    null,
-                                    null,
+                            new ProgressAgentResult(
+                                    TaskStatus.FAILED,
                                     e.getMessage(),
-                                    TaskStatus.FAILED
+                                    null
                             )
                     ), task.getId().toString()
             );
