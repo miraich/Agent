@@ -7,6 +7,7 @@ import com.andrey.agent.model.CheckResult;
 import com.andrey.agent.model.HttpAgentResult;
 import com.andrey.agent.model.IntermediateCheckResult;
 import com.andrey.agent.model.ProgressAgentResult;
+import com.andrey.agent.model.ProgressHttpAgentResult;
 import com.andrey.agent.service.entity.RabbitService;
 import com.andrey.agent.service.impl.NormalizeUrlServiceImpl;
 import com.andrey.agent.service.impl.ResolvingIpServiceImpl;
@@ -74,7 +75,8 @@ public class HttpListener {
         } catch (RestClientResponseException e) {
             rabbitService.sendResult(new IntermediateCheckResult(
                             agent,
-                            new ProgressAgentResult(
+                            new ProgressHttpAgentResult(
+                                    e.getStatusCode().value(),
                                     TaskStatus.FAILED,
                                     e.getMessage(),
                                     null
